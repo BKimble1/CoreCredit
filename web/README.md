@@ -55,16 +55,23 @@ the deploy, so replacing the files never changes the address.
 
 ## Images
 
-Every picture is a crop of a real capture of the shipping app, or the shipping app icon.
-`build_assets.py` reads the captures committed at the repository root and writes each crop as AVIF
-and WebP, plus the PNG icons and the share picture. Cropping is the only edit. The dashboard is
-shown with a little side margin in the app's own background color, in place of the strip the crop
-loses to the scroll bar.
+Every picture is a crop of a real capture of the shipping app, the shipping app icon, or Apple's own
+App Store badge (`app-store-badge.svg`, unmodified, not generated). `build_assets.py` reads the
+captures committed at the repository root and writes each crop as AVIF and WebP, plus the PNG icons
+and the share picture. Cropping is the only edit.
+On the page, the stylesheet brightens the list crop by 3.5% to clear the shade the app casts above its
+tab bar.
+
+The home page is one color from header to copyright line. Its four crops line up on one pale sheet,
+in the app's own background color, in the order a shop works: owed, scanned, returned, paid short.
+The scanned injector and the short transmission are both in the returned list. Each crop is a separate
+screen, so leave plain sheet between them. Under 720px each picture sits below its own words instead.
 
 `assets/` is served as immutable for a year, so a changed picture needs a new file name.
 
 The captures come from different moments and their totals differ. Do not put the iPad dashboard or
-the phone Returns screen beside the phone dashboard: the numbers disagree.
+the phone Returns screen beside the phone dashboard: the numbers disagree. The Cores list was captured
+a day after the dashboard, so no part should show its days overdue in both.
 
 ## Prices
 

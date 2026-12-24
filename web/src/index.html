@@ -22,72 +22,78 @@
     <link rel="preload" href="assets/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="site.css">
   </head>
-  <body class="home">
+  <body class="home blue">
     <a class="skip" href="#content">Skip to content</a>
     <header class="top">
       <a class="logo" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="M48.8 96.3C57.8 95.4 65.8 92.1 73.1 86.4C74.1 85.6 74.8 84.9 74.8 84.7C74.8 84.6 73.6 83.3 72.2 81.8L69.5 79.1L67.2 80.8C42.7 99.0 7.5 80.7 8.7 50.3C9.4 31.8 25.3 16.0 43.3 16.0C45.0 15.9 45.1 15.8 45.1 11.5C45.1 7.4 45.2 7.5 41.5 7.8C12.6 9.6 -6.6 38.3 2.6 65.9C9.1 85.4 28.8 98.3 48.8 96.3ZM90.0 70.9C94.8 66.1 99.0 61.7 99.3 61.3C100.3 59.4 99.5 56.9 97.7 56.0C95.2 54.8 94.7 55.2 86.7 63.1L79.8 70.1L76.5 66.9L73.3 63.7L71.6 63.7C69.0 63.7 67.3 65.8 67.9 68.3C68.1 68.9 70.1 71.2 73.4 74.5C80.6 81.7 78.8 82.1 90.0 70.9ZM56.4 71.8C58.1 70.9 68.5 52.8 68.3 51.1C68.1 49.0 57.7 31.2 56.3 30.5C55.4 30.1 53.9 30.1 44.2 30.1L33.1 30.2L32.2 31.1C31.4 31.9 24.3 44.0 21.8 48.7C20.3 51.5 20.3 51.3 26.3 61.8C30.9 69.8 32.0 71.4 32.8 71.8C34.4 72.7 54.8 72.7 56.4 71.8ZM43.2 60.7C37.7 59.9 33.9 54.2 35.4 48.9C37.8 40.3 49.3 39.1 53.3 47.2C56.6 53.9 50.7 61.8 43.2 60.7ZM89.0 50.4C89.0 35.6 79.3 19.7 66.0 12.4C63.5 11.1 63.6 11.2 64.4 8.0C65.2 4.8 65.2 4.1 64.3 3.6C63.6 3.3 63.0 3.6 58.0 6.6C51.8 10.3 50.9 11.0 50.9 12.0C50.9 12.9 58.2 24.5 58.9 24.7C60.0 25.0 60.6 24.4 61.0 22.4C61.7 19.3 61.7 19.3 66.2 22.6C77.5 31.1 83.3 46.8 80.2 60.4C80.0 61.0 81.2 60.0 84.5 56.8L89.0 52.3L89.0 50.4Z"/></svg>CoreCredit</a>
       <nav aria-label="Main">
         <a href="support">Support</a>
-        <a href="https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957">Get the app</a>
+        <a class="get" href="https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957">Get the app</a>
+        <a href="https://idlery.com/">Idlery</a>
       </nav>
     </header>
     <main id="content">
-      <section class="band hero">
-        <div class="hero-copy">
-          <h1>Know what you’re owed.</h1>
-          <p>CoreCredit tracks every core charge your repair shop has paid, until the credit comes back. For iPhone and iPad.</p>
-          <p><a href="https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957">Download on the App Store</a></p>
-        </div>
-        <picture>
-          <source type="image/avif" srcset="assets/dashboard-560.avif 560w, assets/dashboard-914.avif 914w" sizes="(max-width: 800px) 90vw, 40vw">
-          <img src="assets/dashboard-560.webp" srcset="assets/dashboard-560.webp 560w, assets/dashboard-914.webp 914w" sizes="(max-width: 800px) 90vw, 40vw" width="914" height="1383" alt="The CoreCredit dashboard: $1,048.25 at risk across nine open cores, with $500 of it overdue" fetchpriority="high">
-        </picture>
-      </section>
-      <section class="band returned">
-        <div class="pair">
-          <h2>Returned isn’t paid.</h2>
-          <p>Dropping off the old part doesn’t close it. It stays on your list until you record the credit.</p>
-        </div>
-        <picture>
-          <source media="(max-width: 800px)" type="image/avif" srcset="assets/cores-rows-560.avif 560w, assets/cores-rows-866.avif 866w" sizes="90vw" width="866" height="470">
-          <source media="(max-width: 800px)" srcset="assets/cores-rows-560.webp 560w, assets/cores-rows-866.webp 866w" sizes="90vw" width="866" height="470">
-          <source type="image/avif" srcset="assets/ipad-cores-1180.avif 1180w, assets/ipad-cores-1770.avif 1770w, assets/ipad-cores-2360.avif 2360w" sizes="96vw">
-          <img src="assets/ipad-cores-1180.webp" srcset="assets/ipad-cores-1180.webp 1180w, assets/ipad-cores-1770.webp 1770w, assets/ipad-cores-2360.webp 2360w" sizes="96vw" width="2360" height="1301" alt="The CoreCredit list, where a returned diesel fuel injector is still owed $180 and seven days overdue" loading="lazy">
-        </picture>
-      </section>
-      <section class="band short">
-        <div>
-          <h2>Came back short?</h2>
-          <p>Enter what the vendor paid. CoreCredit does the math and makes a PDF you can send them.</p>
-        </div>
-        <picture>
-          <source type="image/avif" srcset="assets/money-640.avif 640w, assets/money-1072.avif 1072w" sizes="(max-width: 800px) 90vw, 55vw">
-          <img src="assets/money-640.webp" srcset="assets/money-640.webp 640w, assets/money-1072.webp 1072w" sizes="(max-width: 800px) 90vw, 55vw" width="1072" height="806" alt="One core in CoreCredit: charge $650, credit received $500, short by $150" loading="lazy">
-        </picture>
-      </section>
-      <section class="band scan">
-        <div>
-          <h2>Scan the box.</h2>
-          <p>Or type it in. Nothing saves until you say so.</p>
-        </div>
-        <picture>
-          <source type="image/avif" srcset="assets/scan-560.avif 560w, assets/scan-771.avif 771w" sizes="(max-width: 800px) 100vw, 50vw">
-          <img src="assets/scan-560.webp" srcset="assets/scan-560.webp 560w, assets/scan-771.webp 771w" sizes="(max-width: 800px) 100vw, 50vw" width="771" height="610" alt="CoreCredit reading the barcode on a shipping label taped to a cardboard box" loading="lazy">
-        </picture>
-      </section>
-      <section class="band price">
-        <div class="pair">
-          <h2>Free for five cores.</h2>
-          <div>
-            <p>Keep five open at a time. Close one and you can add another.</p>
-            <p>Pro takes off the limit for $14.99 a month or $119.99 a year.</p>
-            <p>No account. Your records stay on your device.</p>
-            <p><a href="https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957">Download on the App Store</a></p>
-            <p class="small">Subscriptions renew until you cancel. Requires iOS 18 or iPadOS 18.</p>
+      <div class="run">
+        <section class="step owed">
+          <div class="words">
+            <h1>Know what you’re owed.</h1>
+            <p>CoreCredit tracks every core charge your repair shop has paid, until the credit comes&nbsp;back. For&nbsp;iPhone and&nbsp;iPad.</p>
+            <a class="badge" href="https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957"><img src="assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
           </div>
+          <picture>
+            <source type="image/avif" srcset="assets/home-dashboard-600.avif 600w, assets/home-dashboard-868.avif 868w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px">
+            <img src="assets/home-dashboard-600.webp" srcset="assets/home-dashboard-600.webp 600w, assets/home-dashboard-868.webp 868w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px" width="868" height="1347" alt="The CoreCredit dashboard: $1,048.25 at risk across nine open cores, with $500 of it overdue" fetchpriority="high">
+          </picture>
+        </section>
+        <section class="step scan">
+          <div class="words">
+            <h2>Scan the box.</h2>
+            <p>Or type it in. Nothing&nbsp;saves until you say&nbsp;so.</p>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="assets/home-scan-600.avif 600w, assets/home-scan-864.avif 864w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px">
+            <img src="assets/home-scan-600.webp" srcset="assets/home-scan-600.webp 600w, assets/home-scan-864.webp 864w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px" width="864" height="741" alt="CoreCredit reading the label on a box that holds a diesel fuel injector" loading="lazy">
+          </picture>
+        </section>
+        <section class="step returned">
+          <div class="words">
+            <h2>Returned isn’t paid.</h2>
+            <p>Dropping off the old part doesn’t close&nbsp;it. It&nbsp;stays&nbsp;on your list until you record the&nbsp;credit.</p>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="assets/home-rows-600.avif 600w, assets/home-rows-946.avif 946w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px">
+            <img src="assets/home-rows-600.webp" srcset="assets/home-rows-600.webp 600w, assets/home-rows-946.webp 946w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px" width="946" height="684" alt="Three cores in CoreCredit: a turbocharger marked credited, the diesel fuel injector marked returned and seven days overdue, and a transmission marked disputed" loading="lazy">
+          </picture>
+        </section>
+        <section class="step short">
+          <div class="words">
+            <h2>Came back short?</h2>
+            <p>Enter what the vendor paid. CoreCredit does the math and makes a PDF you can send them.</p>
+          </div>
+          <picture>
+            <source type="image/avif" srcset="assets/home-money-600.avif 600w, assets/home-money-1072.avif 1072w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px">
+            <img src="assets/home-money-600.webp" srcset="assets/home-money-600.webp 600w, assets/home-money-1072.webp 1072w" sizes="(max-width: 719px) min(90vw, 520px), (max-width: 1280px) 38vw, 520px" width="1072" height="806" alt="The transmission in CoreCredit: core charge $650, credit received $500, short by $150" loading="lazy">
+          </picture>
+        </section>
+      </div>
+      <section class="price">
+        <h2>Free for five cores.</h2>
+        <div class="words">
+          <p>Keep five open at a time. Close&nbsp;one and you can add&nbsp;another.</p>
+          <p>Pro takes off the limit for $14.99&nbsp;a&nbsp;month or $119.99&nbsp;a&nbsp;year.</p>
+          <p>No account. Your&nbsp;records stay on your&nbsp;device.</p>
+          <a class="badge" href="https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957"><img src="assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
+          <p class="small">Subscriptions renew until you cancel. Requires&nbsp;iOS&nbsp;18 or&nbsp;iPadOS&nbsp;18.</p>
         </div>
       </section>
     </main>
+    <nav class="family" aria-label="Idlery products">
+      <a href="https://idlery.com/zigrally/">ZigRally</a>
+      <a href="https://karnwold.com/">Karnwold</a>
+      <a href="https://elemora.idlery.com/">Elemora</a>
+      <a href="https://corecredit.idlery.com/" aria-current="page">CoreCredit</a>
+      <a href="https://simulations.idlery.com/">FAB/ONE</a>
+    </nav>
     <footer class="foot">
       <div>
         <p>An <a href="https://idlery.com/">Idlery</a> product.</p>

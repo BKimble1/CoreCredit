@@ -102,7 +102,8 @@ def page(title, path, heading, lede_html, body_html, description):
       <a class="logo" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="{mark}"/></svg>{app}</a>
       <nav aria-label="Main">
         <a href="support">Support</a>
-        <a href="{store}">Get the app</a>
+        <a class="get" href="{store}">Get the app</a>
+        <a href="https://idlery.com/">Idlery</a>
       </nav>
     </header>
     <main id="content">

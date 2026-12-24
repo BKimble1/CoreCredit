@@ -95,6 +95,7 @@ BANNED_TAGS = ("<script", "<iframe", "<object", "<embed", "@import")
 
 # The origins a page is allowed to point at, and only as a link a person clicks.
 ALLOWED_LINK_HOSTS = {"apps.apple.com", "corecredit.idlery.com", "idlery.com",
+                      "elemora.idlery.com", "karnwold.com", "simulations.idlery.com",
                       "www.sitemaps.org", "www.w3.org"}
 
 

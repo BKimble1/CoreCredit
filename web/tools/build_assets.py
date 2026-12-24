@@ -8,7 +8,7 @@ shipping app icon. A crop is the only edit made: nothing is redrawn, retouched o
 no picture is ever enlarged past the size it was captured at.
 
 The captures were taken minutes apart, so their totals differ. The crops below are chosen so that
-no two of them disagree on the page: the phone dashboard shows the only running total.
+no two of them disagree on the page: the dashboard shows the only running total.
 
 Files in web/src/assets/ are served as immutable for a year. If a crop changes, give it a new
 name here and in the page.
@@ -27,20 +27,21 @@ ICON = os.path.join(ROOT, "CoreCredit", "Resources", "Assets.xcassets",
 BLUE = (0, 83, 253)
 APP_BACKGROUND = (232, 236, 248)
 
-DASHBOARD = ("Dashboard.png", (16, 178, 930, 1561))
+# The share picture's crop: below the status bar, inside the scroll bar, down to a divider.
+SHARE_DASHBOARD = ("Dashboard.png", (16, 178, 930, 1561))
 
 # capture, crop box, output name, output widths. The last width is the size of the crop itself.
+# Each crop runs from the left edge of a white area in the app to its right edge, so on the page
+# the four line up on one sheet.
 SHOTS = [
-    # Below the status bar, inside the scroll bar, down to the first divider in the list.
-    DASHBOARD + ("dashboard", (560, 914)),
-    # The iPad screen, down to a divider in the list.
-    ("IMG_0313.PNG", (0, 0, 2360, 1301), "ipad-cores", (1180, 1770, 2360)),
-    # One credited core and one returned core that is still owed, for phones.
-    ("Cores.png", (39, 1134, 905, 1604), "cores-rows", (560, 866)),
-    # The Money card of one core whose credit came back short.
-    ("image5.png", (49, 900, 1121, 1706), "money", (640, 1072)),
-    # The camera view, just inside its rounded corners.
-    ("lefttiltedphone.PNG", (88, 704, 859, 1314), "scan", (560, 771)),
+    # From the title down to the first divider in the list.
+    ("Dashboard.png", (39, 214, 907, 1561), "home-dashboard", (600, 868)),
+    # The card with the camera view in it, down to just under the view.
+    ("lefttiltedphone.PNG", (41, 587, 905, 1328), "home-scan", (600, 864)),
+    # One credited core, one returned core that is still owed and one that came back short.
+    ("Cores.png", (0, 1136, 946, 1820), "home-rows", (600, 946)),
+    # The Money card of the core that came back short.
+    ("image5.png", (49, 900, 1121, 1706), "home-money", (600, 1072)),
 ]
 
 
@@ -82,10 +83,10 @@ def rounded_mask(size, radius):
 def build_og():
     """The 1200x630 share picture: the headline and the dashboard, on the app's blue."""
     card = Image.new("RGB", (1200, 630), BLUE)
-    source, box = DASHBOARD
+    source, box = SHARE_DASHBOARD
     shot = Image.open(os.path.join(ROOT, source)).convert("RGB").crop(box)
     shot = shot.resize((484, round(shot.height * 484 / shot.width)), Image.LANCZOS)
-    # The same side margin the home page gives it, for the same reason. See .hero picture.
+    # A side margin in the app's own background color gives back what the crop loses to the scroll bar.
     screen = Image.new("RGB", (500, shot.height), APP_BACKGROUND)
     screen.paste(shot, (8, 0))
     card.paste(screen, (636, 64), rounded_mask(screen.size, 26))
