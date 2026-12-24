@@ -1,9 +1,8 @@
 # corecredit.idlery.com
 
-The public website: one marketing home page, the three support and legal pages App Review
-opens, and a 404. It is static HTML with no script, no web font, no external request, no
-cookie, no analytics and no tracker — the Privacy Policy it links to promises exactly that, so
-the site making the promise has to keep it.
+The public website: a home page, the support and legal pages App Review opens, and a 404. It is
+static HTML and one stylesheet, with no script, no cookie, no analytics, no tracker and no request
+to anyone else's server. The font is Manrope, served from this site.
 
 Hosted on Netlify. `web/corecredit-netlify.zip` is the deployable bundle; deploying is a manual
 drag-and-drop, and nothing in this repository pushes to the host.
@@ -14,7 +13,8 @@ drag-and-drop, and nothing in this repository pushes to the host.
 | --- | --- |
 | `web/src/index.html` | the home page — **source of truth, edit here** |
 | `web/src/404.html` | the not-found page |
-| `web/src/assets/` | images, generated (see below) — do not hand-edit |
+| `web/src/site.css` | the stylesheet every page shares, legal pages included |
+| `web/src/assets/` | the font, and images, generated (see below) — do not hand-edit |
 | `web/src/_redirects` | `/support`, `/privacy`, `/terms` → their `.html` files |
 | `web/src/_headers` | CSP and the cache policy for `assets/` |
 | `web/src/robots.txt`, `web/src/sitemap.xml` | the usual two |
@@ -55,7 +55,18 @@ the deploy, so replacing the files never changes the address.
 
 ## Images
 
-Every picture is a real capture of the shipping app or the shipping app icon. `build_assets.py`
-reads the captures committed at the repository root, crops the status bar rather than rewriting
-it, and writes WebP for the screenshots and PNG for the icon and the social preview. No image on
-this site depicts a screen the app does not have.
+Every picture is a crop of a real capture of the shipping app, or the shipping app icon.
+`build_assets.py` reads the captures committed at the repository root and writes each crop as AVIF
+and WebP, plus the PNG icons and the share picture. Cropping is the only edit. The dashboard is
+shown with a little side margin in the app's own background color, in place of the strip the crop
+loses to the scroll bar.
+
+`assets/` is served as immutable for a year, so a changed picture needs a new file name.
+
+The captures come from different moments and their totals differ. Do not put the iPad dashboard or
+the phone Returns screen beside the phone dashboard: the numbers disagree.
+
+## Prices
+
+The home page states the Pro prices. If they change in App Store Connect, change them in
+`web/src/index.html` too.

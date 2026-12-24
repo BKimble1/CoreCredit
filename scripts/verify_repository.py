@@ -431,7 +431,11 @@ def check_published_pages_match_source():
             if tag in content.lower():
                 fail("legal-pages", "%s contains %r — the pages must stay self-contained and "
                                     "tracker-free, which the Privacy Policy promises" % (name, tag))
-    note("legal pages: %d generated pages match their source and carry no external resource"
+        # The stylesheet, font preload and icons are allowed, but only from the site itself.
+        for link in re.findall(r"<link\b[^>]*>", content, re.I):
+            if re.search(r"""href=["'](?:https?:)?//""", link) and 'rel="canonical"' not in link:
+                fail("legal-pages", "%s loads a file from another origin: %s" % (name, link))
+    note("legal pages: %d generated pages match their source and load nothing from another origin"
          % len(before))
 
 

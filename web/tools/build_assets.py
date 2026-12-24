@@ -1,34 +1,17 @@
 #!/usr/bin/env python3
-"""Derive the website's images from the app assets already committed at the repository root.
+"""Derive the website's images from the app captures already committed at the repository root.
 
     python3 web/tools/build_assets.py
 
-Every picture on corecredit.idlery.com is a real capture of the shipping app or the shipping
-app icon. Nothing here draws a fake screen, and nothing on the site loads an image from somebody
-else's server, so this script is the only place a marketing image comes from.
+Every picture on corecredit.idlery.com is a crop of a real capture of the shipping app, or the
+shipping app icon. A crop is the only edit made: nothing is redrawn, retouched or rearranged, and
+no picture is ever enlarged past the size it was captured at.
 
-What it reads (all committed, none modified):
+The captures were taken minutes apart, so their totals differ. The crops below are chosen so that
+no two of them disagree on the page: the phone dashboard shows the only running total.
 
-  Dashboard_Marketing.png, Cores_Marketing.png, image4.PNG, image5.png, Image 6.png,
-  lefttiltedphone.PNG, rightherophone.PNG   — iPhone captures, 946x2048 (image5 is 1170x2532)
-  IMG_0313.PNG         — iPad landscape capture, 2360x1640
-  CoreCredit/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png — the 1024 app icon
-
-What it writes into web/src/assets/:
-
-  shot-*.webp     the captures, status bar cropped away, resized for the web
-  icon-*.png      the app icon, rounded the way iOS rounds it
-  og.png          the 1200x630 social preview
-
-The status bar is cropped rather than rewritten. A gallery that mixes 9:41 with 5:22 reads as
-careless, and inventing a status bar for a capture that never had one is the kind of small
-untruth this product is not in the business of telling. The third column below is the first row of real
-content in each capture, measured once by looking for where the status bar ink stops.
-
-The fourth column is where the capture ends. A live capture catches the next list row
-half-scrolled *under* the floating tab bar; the two Dashboard/Cores sources are the
-`_Marketing` variants, which `marketing/appstore/tools/bottom_cleanup.py` has already repaired,
-and the rest simply stop a few pixels below the tab bar so the leftover sliver never shows.
+Files in web/src/assets/ are served as immutable for a year. If a crop changes, give it a new
+name here and in the page.
 """
 
 import os
@@ -37,152 +20,100 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "web", "src", "assets")
-FONT_DIR = os.path.join(ROOT, "marketing", "appstore", "tools", "fonts")
-
+FONT = os.path.join(OUT, "manrope-latin-wght.woff2")
 ICON = os.path.join(ROOT, "CoreCredit", "Resources", "Assets.xcassets",
                     "AppIcon.appiconset", "AppIcon.png")
 
-ACCENT = (0, 83, 253)
-INK = (11, 18, 32)
+BLUE = (0, 83, 253)
+APP_BACKGROUND = (232, 236, 248)
 
-# source file, output name, first row of content, last row kept, target width
+DASHBOARD = ("Dashboard.png", (16, 178, 930, 1561))
+
+# capture, crop box, output name, output widths. The last width is the size of the crop itself.
 SHOTS = [
-    ("Dashboard_Marketing.png", "shot-dashboard", 80,  2012, 660),
-    ("Cores_Marketing.png",     "shot-cores",     80,  2012, 660),
-    ("image5.png",              "shot-detail",    98,  2488, 660),
-    ("lefttiltedphone.PNG",     "shot-scan",      80,  2012, 660),
-    ("rightherophone.PNG",      "shot-add",       80,  2048, 660),
-    ("Image 6.png",             "shot-timeline",  110, 2012, 660),
-    # image4's capture caught a half-scrolled button ghosting over the "Returns" title, so this
-    # one starts below the title bar: the vendor groups are the part worth showing anyway.
-    ("image4.PNG",              "shot-returns",   215, 2007, 660),
+    # Below the status bar, inside the scroll bar, down to the first divider in the list.
+    DASHBOARD + ("dashboard", (560, 914)),
+    # The iPad screen, down to a divider in the list.
+    ("IMG_0313.PNG", (0, 0, 2360, 1301), "ipad-cores", (1180, 1770, 2360)),
+    # One credited core and one returned core that is still owed, for phones.
+    ("Cores.png", (39, 1134, 905, 1604), "cores-rows", (560, 866)),
+    # The Money card of one core whose credit came back short.
+    ("image5.png", (49, 900, 1121, 1706), "money", (640, 1072)),
+    # The camera view, just inside its rounded corners.
+    ("lefttiltedphone.PNG", (88, 704, 859, 1314), "scan", (560, 771)),
 ]
-
-IPAD = ("IMG_0313.PNG", "shot-ipad", 1200)
-
-
-def rounded_icon(size, radius_ratio=0.2237):
-    """The app icon, masked with the corner radius iOS uses, at `size` square."""
-    icon = Image.open(ICON).convert("RGB").resize((size, size), Image.LANCZOS)
-    radius = max(1, round(size * radius_ratio))
-    # Build the mask at 4x and downsample: a rounded rectangle drawn straight at 32px is jagged.
-    scale = 4
-    mask = Image.new("L", (size * scale, size * scale), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, size * scale - 1, size * scale - 1), radius=radius * scale, fill=255)
-    mask = mask.resize((size, size), Image.LANCZOS)
-    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    out.paste(icon, (0, 0), mask)
-    return out
 
 
 def build_shots():
     written = []
-    for source, name, top, bottom, width in SHOTS:
-        im = Image.open(os.path.join(ROOT, source)).convert("RGB")
-        im = im.crop((0, top, im.width, min(bottom, im.height)))
-        height = round(im.height * width / im.width)
-        im = im.resize((width, height), Image.LANCZOS)
-        path = os.path.join(OUT, name + ".webp")
-        im.save(path, "WEBP", quality=86, method=6)
-        written.append((name + ".webp", im.size, os.path.getsize(path)))
-
-    source, name, width = IPAD
-    im = Image.open(os.path.join(ROOT, source)).convert("RGB")
-    height = round(im.height * width / im.width)
-    im = im.resize((width, height), Image.LANCZOS)
-    path = os.path.join(OUT, name + ".webp")
-    im.save(path, "WEBP", quality=86, method=6)
-    written.append((name + ".webp", im.size, os.path.getsize(path)))
+    for source, box, name, widths in SHOTS:
+        crop = Image.open(os.path.join(ROOT, source)).convert("RGB").crop(box)
+        for width in widths:
+            im = crop
+            if width != crop.width:
+                im = crop.resize((width, round(crop.height * width / crop.width)), Image.LANCZOS)
+            for ext, options in (("avif", {"quality": 72, "speed": 3}),
+                                 ("webp", {"quality": 88, "method": 6})):
+                written.append("%s-%d.%s" % (name, width, ext))
+                im.save(os.path.join(OUT, written[-1]), **options)
     return written
 
 
 def build_icons():
+    """The app icon, masked with the corner radius iOS uses."""
     written = []
-    for size in (32, 180, 512):
-        icon = rounded_icon(size)
-        path = os.path.join(OUT, "icon-%d.png" % size)
-        icon.save(path, "PNG", optimize=True)
-        written.append(("icon-%d.png" % size, icon.size, os.path.getsize(path)))
+    for size in (32, 180):
+        square = Image.open(ICON).convert("RGB").resize((size, size), Image.LANCZOS)
+        icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        icon.paste(square, (0, 0), rounded_mask((size, size), round(size * 0.2237)))
+        written.append("icon-%d.png" % size)
+        icon.save(os.path.join(OUT, written[-1]), optimize=True)
     return written
 
 
-def build_og():
-    """The 1200x630 social preview: the icon, the name, the one-line claim, the dashboard.
-
-    PNG rather than WebP on purpose — several link previewers still refuse WebP.
-    """
-    w, h = 1200, 630
-    card = Image.new("RGB", (w, h), (8, 11, 18))
-
-    # A quiet vertical wash rather than a flat fill.
-    top, bottom = (14, 26, 56), (6, 9, 16)
-    draw = ImageDraw.Draw(card)
-    for y in range(h):
-        t = y / (h - 1)
-        draw.line([(0, y), (w, y)],
-                  fill=tuple(round(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
-
-    semibold = os.path.join(FONT_DIR, "Inter-SemiBold.ttf")
-    name_font = ImageFont.truetype(semibold, 78)
-    line_font = ImageFont.truetype(semibold, 35)
-    tag_font = ImageFont.truetype(semibold, 29)
-    small_font = ImageFont.truetype(semibold, 27)
-
-    icon = rounded_icon(132)
-    card.paste(icon, (80, 96), icon)
-
-    draw.text((238, 116), "CoreCredit", font=name_font, fill=(255, 255, 255))
-    draw.text((240, 208), "Core charges, tracked to the credit",
-              font=tag_font, fill=(150, 168, 205))
-
-    body = [
-        "Know exactly how much core money",
-        "is still sitting with your vendors.",
-    ]
-    y = 300
-    for line in body:
-        draw.text((80, y), line, font=line_font, fill=(226, 234, 248))
-        y += 52
-
-    draw.rounded_rectangle((80, 452, 468, 510), radius=29, fill=ACCENT)
-    draw.text((112, 467), "Now on the App Store", font=small_font, fill=(255, 255, 255))
-    draw.text((80, 548), "Idlery Services LLC  ·  corecredit.idlery.com",
-              font=small_font, fill=(126, 142, 176))
-
-    # The dashboard capture, bled off the right edge inside a light bezel.
-    shot = Image.open(os.path.join(ROOT, "Dashboard_Marketing.png")).convert("RGB")
-    shot = shot.crop((0, 80, shot.width, 2012))
-    sw = 372
-    shot = shot.resize((sw, round(shot.height * sw / shot.width)), Image.LANCZOS)
-    radius = 34
-    mask = Image.new("L", (shot.width * 4, shot.height * 4), 0)
+def rounded_mask(size, radius):
+    # Drawn at 4x and reduced, because a rounded rectangle drawn straight at 32px is jagged.
+    mask = Image.new("L", (size[0] * 4, size[1] * 4), 0)
     ImageDraw.Draw(mask).rounded_rectangle(
-        (0, 0, shot.width * 4 - 1, shot.height * 4 - 1), radius=radius * 4, fill=255)
-    mask = mask.resize(shot.size, Image.LANCZOS)
+        (0, 0, mask.width - 1, mask.height - 1), radius=radius * 4, fill=255)
+    return mask.resize(size, Image.LANCZOS)
 
-    bezel_pad = 11
-    bezel = Image.new("RGBA", (shot.width + bezel_pad * 2, shot.height + bezel_pad * 2), (0, 0, 0, 0))
-    ImageDraw.Draw(bezel).rounded_rectangle(
-        (0, 0, bezel.width - 1, bezel.height - 1), radius=radius + bezel_pad, fill=(30, 41, 62, 255))
-    card.paste(bezel, (742, 92), bezel)
-    card.paste(shot, (742 + bezel_pad, 92 + bezel_pad), mask)
 
-    path = os.path.join(OUT, "og.png")
-    card.save(path, "PNG", optimize=True)
-    return [("og.png", card.size, os.path.getsize(path))]
+def build_og():
+    """The 1200x630 share picture: the headline and the dashboard, on the app's blue."""
+    card = Image.new("RGB", (1200, 630), BLUE)
+    source, box = DASHBOARD
+    shot = Image.open(os.path.join(ROOT, source)).convert("RGB").crop(box)
+    shot = shot.resize((484, round(shot.height * 484 / shot.width)), Image.LANCZOS)
+    # The same side margin the home page gives it, for the same reason. See .hero picture.
+    screen = Image.new("RGB", (500, shot.height), APP_BACKGROUND)
+    screen.paste(shot, (8, 0))
+    card.paste(screen, (636, 64), rounded_mask(screen.size, 26))
+
+    draw = ImageDraw.Draw(card)
+
+    def text(x, y, line, size, weight, tracking):
+        font = ImageFont.truetype(FONT, size)
+        font.set_variation_by_axes([weight])
+        for i, letter in enumerate(line):
+            draw.text((x, y), letter, font=font, fill="white")
+            # Measured as a pair, so kerning survives letter by letter drawing.
+            x += font.getlength(line[i:i + 2]) - font.getlength(line[i + 1:i + 2]) + tracking * size
+
+    text(64, 56, "CoreCredit", 40, 750, -0.04)
+    for i, line in enumerate(("Know what", "you\u2019re owed.")):
+        text(64, 398 + i * 86, line, 86, 750, -0.04)
+
+    card.save(os.path.join(OUT, "share-2.png"), optimize=True)
+    return ["share-2.png"]
 
 
 def main():
-    if not os.path.isdir(OUT):
-        os.makedirs(OUT)
-    written = build_shots() + build_icons() + build_og()
     print("wrote into web/src/assets/:")
-    total = 0
-    for name, size, nbytes in written:
-        total += nbytes
-        print("  %-20s %-12s %7.1f KB" % (name, "%dx%d" % size, nbytes / 1024.0))
-    print("  %-20s %-12s %7.1f KB" % ("(total)", "", total / 1024.0))
+    for name in build_shots() + build_icons() + build_og():
+        path = os.path.join(OUT, name)
+        with Image.open(path) as im:
+            print("  %-22s %-10s %7.1f KB" % (name, "%dx%d" % im.size, os.path.getsize(path) / 1024.0))
 
 
 if __name__ == "__main__":

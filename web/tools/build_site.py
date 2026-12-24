@@ -5,8 +5,8 @@
 
 The site is two things joined at the hip:
 
-  * `web/src/` — the marketing home page, the 404 page, the images, and the Netlify
-    `_redirects` / `_headers` files. Hand-authored, edited here.
+  * `web/src/` — the marketing home page, the 404 page, the stylesheet, the font, the images, and
+    the Netlify `_redirects` / `_headers` files. Hand-authored, edited here.
   * `docs/legal-public/` — support.html, privacy.html and terms.html, *generated* by
     `docs/tools/render_legal_pages.py` from the JSON the app reads on device. Never edited by
     hand; `scripts/verify_repository.py` fails the build if they drift from their source.
@@ -93,9 +93,9 @@ EXTERNAL = re.compile(r"""(?:src|href)\s*=\s*["'](https?:)?//([^"'/]+)""", re.I)
 LOCAL_REF = re.compile(r"""(?:src|href)\s*=\s*["']([^"':#][^"'#]*)""", re.I)
 BANNED_TAGS = ("<script", "<iframe", "<object", "<embed", "@import")
 
-# The one origin a page is allowed to point at, and only as a link a person clicks.
-ALLOWED_LINK_HOSTS = {"apps.apple.com", "corecredit.idlery.com", "www.sitemaps.org",
-                      "www.w3.org"}
+# The origins a page is allowed to point at, and only as a link a person clicks.
+ALLOWED_LINK_HOSTS = {"apps.apple.com", "corecredit.idlery.com", "idlery.com",
+                      "www.sitemaps.org", "www.w3.org"}
 
 
 def check_pages(files):
@@ -131,7 +131,7 @@ def check_pages(files):
             ref = ref.split("?")[0].strip()
             if not ref or ref.startswith("mailto:") or ref.startswith("http") or ref.startswith("//"):
                 continue
-            if ref in ("./",):
+            if ref in ("./", "/"):
                 continue
             target = ref[2:] if ref.startswith("./") else ref.lstrip("/")
             if target in files:
@@ -139,6 +139,22 @@ def check_pages(files):
             if target + ".html" in files:      # /support -> support.html, via _redirects
                 continue
             fail("%s links to %r, which the bundle does not contain" % (page, ref))
+
+        # A missing srcset candidate only shows up at one screen size, so check them all.
+        for srcset in re.findall(r"""srcset\s*=\s*["']([^"']+)""", text, re.I):
+            for candidate in srcset.split(","):
+                target = candidate.split()[0].lstrip("/")
+                if target not in files:
+                    fail("%s names the image %r, which the bundle does not contain" % (page, target))
+
+    # The stylesheet may only load files from this bundle too.
+    for sheet in [f for f in files if f.endswith(".css")]:
+        text = io.open(os.path.join(DIST, sheet), encoding="utf-8").read()
+        if "@import" in text:
+            fail("%s contains '@import'" % sheet)
+        for target in re.findall(r"""url\(\s*["']?([^"')]+)""", text):
+            if target not in files:
+                fail("%s loads %r, which the bundle does not contain" % (sheet, target))
 
     # Every download link has to be the real one.
     home = io.open(os.path.join(DIST, "index.html"), encoding="utf-8").read()
@@ -160,7 +176,7 @@ def check_contents(files):
             fail("the bundle contains the dotfile %s" % f)
         if name in ("_redirects", "_headers") and "/" in f:
             fail("%s must sit at the root of the bundle to take effect" % f)
-    for required in ("_redirects", "_headers", "404.html", "robots.txt"):
+    for required in ("_redirects", "_headers", "404.html", "robots.txt", "sitemap.xml", "site.css"):
         if required not in files:
             fail("the bundle is missing %s" % required)
     for name in LEGAL_PAGES:

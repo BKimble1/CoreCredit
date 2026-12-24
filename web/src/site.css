@@ -1,0 +1,91 @@
+@font-face{font-family:Manrope;src:url(assets/manrope-latin-wght.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Fallback;src:local("Helvetica Neue"),local("Arial");size-adjust:104%;ascent-override:102%;descent-override:29%;line-gap-override:0%}
+:root{--ink:#0f1b1f;--soft:#4b5659;--paper:#f4f3ee;--blue:#0053fd;--m:clamp(20px,4.45vw,72px);--gap:clamp(96px,11vw,168px)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font:450 clamp(18px,1.53vw,22px)/1.45 Manrope,Fallback,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,picture,svg{display:block}
+img{width:100%;height:auto}
+a{color:inherit;font-weight:600;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+h1,h2{font-weight:750;letter-spacing:-.04em;line-height:1.03;text-wrap:balance}
+h1{font-size:clamp(50px,5.3vw,92px);line-height:1}
+h2{font-size:clamp(38px,4.6vw,76px)}
+.hero h1,.price h2{max-width:6em;font-size:clamp(50px,7.2vw,124px);line-height:.94;letter-spacing:-.05em}
+p{text-wrap:pretty}
+.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:fixed;left:12px;top:12px;z-index:9;padding:12px 16px;background:var(--ink);color:#fff}
+
+.top{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 var(--m)}
+.logo{display:flex;align-items:center;gap:.4em;font-size:clamp(20px,1.8vw,26px);font-weight:750;letter-spacing:-.04em}
+.logo svg{width:1.35em;height:1.35em;fill:var(--blue)}
+.top nav{display:flex;gap:clamp(18px,2.4vw,36px);font-size:16px}
+.top a,.foot nav a{text-decoration:none;padding:12px 0}
+@media (hover:hover){.top nav a:hover,.foot nav a:hover{text-decoration:underline}}
+
+.home .top{position:absolute;inset:0 0 auto;z-index:1;color:#fff}
+.home .logo svg{fill:#fff}
+
+.band p{margin-top:24px;max-width:21em;color:var(--soft)}
+.band a{color:var(--ink)}
+
+.hero,.price{background:var(--blue);color:#fff}
+.hero p,.hero a,.price p,.price a{color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,96px);padding:0 var(--m)}
+.hero-copy{align-self:center;padding-top:40px}
+.hero h1+p{margin-top:clamp(24px,2.7vw,44px)}
+/* Cut between two lines of the list, so the screen runs off the band without slicing a word.
+   The side padding, in the app's own background color, gives back the margin the crop loses to the
+   scroll bar. */
+.hero picture{justify-self:end;width:100%;max-width:620px;margin-top:clamp(96px,8vw,132px);padding:0 1.6%;aspect-ratio:944/1274;overflow:clip;background:#e8ecf8}
+.hero picture,.returned img{border-radius:clamp(18px,2vw,28px) clamp(18px,2vw,28px) 0 0}
+
+.returned{background:#fff;padding-top:var(--gap);overflow:clip}
+.pair{display:grid;grid-template-columns:7fr 5fr;gap:0 24px;align-items:end;padding:0 var(--m)}
+.returned picture{margin:clamp(56px,6vw,96px) 0 0 var(--m)}
+.returned img{border-top-right-radius:0}
+
+.short{display:grid;grid-template-columns:4fr 7fr;gap:clamp(32px,6vw,110px);align-items:center;padding:var(--gap) var(--m)}
+.short img{border-radius:3.6%/4.8%}
+
+.scan{background:#fff;display:grid;grid-template-columns:min(50%,771px) minmax(0,1fr);gap:clamp(32px,8vw,150px);align-items:center;padding-right:var(--m)}
+.scan picture{order:-1}
+
+.price{padding:var(--gap) var(--m)}
+.price .pair{padding:0;align-items:start}
+.price .pair p:first-child{margin-top:0}
+.price .small{font-size:16px}
+
+.foot{padding:clamp(24px,2.6vw,40px) var(--m);font-size:16px}
+.foot div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 32px}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 28px}
+.foot>p{margin-top:20px;max-width:62em;color:var(--soft)}
+
+.text{display:flex;flex-direction:column;min-height:100svh}
+.text main{flex:1;padding:clamp(48px,7vw,110px) var(--m) var(--gap)}
+.lede{margin-top:28px;max-width:26em;font-size:clamp(20px,1.8vw,26px);color:var(--soft)}
+.lede a{color:var(--ink)}
+.rows{margin-top:clamp(56px,7vw,104px)}
+.rows section{display:grid;grid-template-columns:5fr 7fr;gap:8px 24px;align-items:baseline;padding:clamp(20px,2vw,32px) 0;border-top:1px solid #cfd2cc}
+.rows h2{font-size:26px;letter-spacing:-.03em;line-height:1.2}
+.rows p{max-width:32em}
+.version{margin-top:24px}
+.doc p{max-width:40em;font-size:18px;line-height:1.6;overflow-wrap:break-word}
+.doc p+p{margin-top:1em}
+
+@media (max-width:800px){
+  .hero,.pair,.short,.scan{grid-template-columns:minmax(0,1fr)}
+  .hero{gap:48px}
+  .hero-copy{padding-top:clamp(116px,18svh,150px)}
+  .hero picture{margin:0;max-width:none}
+  .returned{padding-bottom:var(--gap)}
+  .returned picture{margin:28px var(--m) 0}
+  .returned img{border-radius:0}
+  .scan{padding:var(--gap) 0 0}
+  .scan div{padding:0 var(--m)}
+  .scan picture{order:0}
+  .price .pair p:first-child{margin-top:28px}
+  .rows section{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:350px){h1,.hero h1,.price h2{font-size:44px}.logo{font-size:18px}.logo svg{display:none}}

@@ -15,15 +15,16 @@ the published copy says exactly the same thing.
 The support page has no in-app JSON counterpart — `LegalSupportView` builds it natively from
 `AppConfiguration` — so its content lives in this file, next to the constants it shares.
 
-The three pages here are the whole of what this script publishes. The site's home page is a
-marketing page that carries images, and it lives in `web/src/index.html`; `web/tools/build_site.py`
+The three pages here are the whole of what this script publishes. The site's home page lives in
+`web/src/index.html`; `web/tools/build_site.py`
 is what puts these three and that one into the deployable bundle.
 
-Output is plain static HTML: no external stylesheet, no web font, no image, no script, no cookie,
-no analytics, no tracker. That is a promise the Privacy Policy makes, and it has to be true of the
-page making it.
+Output is plain static HTML that loads two files, both served from this site: `site.css` and the
+font it names, which live in `web/src/`. No image, no script, no cookie, no analytics, no tracker,
+and no request to anyone else's server.
 """
 
+import datetime
 import html
 import io
 import json
@@ -33,159 +34,99 @@ import os
 
 COMPANY = "Idlery Services LLC"
 EMAIL = "support@idlery.com"
-COPYRIGHT = "Copyright 2026 Idlery Services LLC"
+COPYRIGHT = "\u00a9 2026 Idlery Services LLC"
 APP_NAME = "CoreCredit"
 
 SITE_ROOT = "https://corecredit.idlery.com"
 SUPPORT_URL = SITE_ROOT + "/support"
 PRIVACY_URL = SITE_ROOT + "/privacy"
 TERMS_URL = SITE_ROOT + "/terms"
+APP_STORE_URL = "https://apps.apple.com/us/app/corecredit-core-return-ledger/id6802336957"
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEGAL_JSON = os.path.join(REPO_ROOT, "CoreCredit", "Resources", "Legal")
 OUTPUT = os.path.join(REPO_ROOT, "docs", "legal-public")
 
-# ----------------------------------------------------------------- shared page furniture
+# ----------------------------------------------------------------- the page around the words
 
-STYLE = """
-    :root {
-      color-scheme: light dark;
-      --ink: #0b1220;
-      --ink-soft: #55617a;
-      --ground: #e7edfa;
-      --card: #ffffff;
-      --rule: #d3dcec;
-      --accent: #0053fd;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --ink: #f4f7fc;
-        --ink-soft: #a9b4c6;
-        --ground: #080b12;
-        --card: #18202e;
-        --rule: #2e3747;
-        --accent: #5b93ff;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 0 1rem 4rem;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 1.0625rem;
-      line-height: 1.65;
-      color: var(--ink);
-      background: var(--ground);
-      -webkit-text-size-adjust: 100%;
-    }
-    .wrap { max-width: 44rem; margin: 0 auto; }
-    a { color: var(--accent); }
-    a:focus-visible, .skip:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
-    .skip {
-      position: absolute; left: -9999px; top: 0;
-      background: var(--card); color: var(--ink); padding: 0.75rem 1rem; border-radius: 0.5rem;
-    }
-    .skip:focus { left: 0.5rem; top: 0.5rem; z-index: 10; }
-    header { padding: 2.5rem 0 1.25rem; }
-    .eyebrow {
-      font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--ink-soft); margin: 0 0 0.5rem;
-    }
-    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.75rem; }
-    h2 { font-size: 1.25rem; line-height: 1.3; margin: 2.25rem 0 0.5rem; }
-    .meta { font-size: 0.9375rem; color: var(--ink-soft); margin: 0; }
-    .summary {
-      background: var(--card); border-radius: 0.625rem;
-      padding: 1.125rem 1.25rem; margin: 1.5rem 0 0;
-    }
-    .summary p { margin: 0; }
-    main { background: var(--card); border-radius: 0.625rem; padding: 0.5rem 1.25rem 1.5rem; }
-    main p { margin: 0 0 1rem; }
-    main ul { margin: 0 0 1rem; padding-left: 1.25rem; }
-    main li { margin: 0 0 0.5rem; }
-    nav.pages { margin: 1.25rem 0 0; font-size: 0.9375rem; }
-    nav.pages a { display: inline-block; margin-right: 1rem; }
-    footer {
-      margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--rule);
-      font-size: 0.9375rem; color: var(--ink-soft);
-    }
-    footer p { margin: 0 0 0.5rem; }
-    code { font-size: 0.9375em; }
-"""
+# The nut and return arrow from the app icon, traced from scripts/branding/corecredit-mark@3x.png.
+MARK = (
+    "M48.8 96.3C57.8 95.4 65.8 92.1 73.1 86.4C74.1 85.6 74.8 84.9 74.8 84.7C74.8 84.6 73.6 83.3 72.2 "
+    "81.8L69.5 79.1L67.2 80.8C42.7 99.0 7.5 80.7 8.7 50.3C9.4 31.8 25.3 16.0 43.3 16.0C45.0 15.9 45.1 "
+    "15.8 45.1 11.5C45.1 7.4 45.2 7.5 41.5 7.8C12.6 9.6 -6.6 38.3 2.6 65.9C9.1 85.4 28.8 98.3 48.8 "
+    "96.3ZM90.0 70.9C94.8 66.1 99.0 61.7 99.3 61.3C100.3 59.4 99.5 56.9 97.7 56.0C95.2 54.8 94.7 55.2 "
+    "86.7 63.1L79.8 70.1L76.5 66.9L73.3 63.7L71.6 63.7C69.0 63.7 67.3 65.8 67.9 68.3C68.1 68.9 70.1 "
+    "71.2 73.4 74.5C80.6 81.7 78.8 82.1 90.0 70.9ZM56.4 71.8C58.1 70.9 68.5 52.8 68.3 51.1C68.1 49.0 "
+    "57.7 31.2 56.3 30.5C55.4 30.1 53.9 30.1 44.2 30.1L33.1 30.2L32.2 31.1C31.4 31.9 24.3 44.0 21.8 "
+    "48.7C20.3 51.5 20.3 51.3 26.3 61.8C30.9 69.8 32.0 71.4 32.8 71.8C34.4 72.7 54.8 72.7 56.4 "
+    "71.8ZM43.2 60.7C37.7 59.9 33.9 54.2 35.4 48.9C37.8 40.3 49.3 39.1 53.3 47.2C56.6 53.9 50.7 61.8 "
+    "43.2 60.7ZM89.0 50.4C89.0 35.6 79.3 19.7 66.0 12.4C63.5 11.1 63.6 11.2 64.4 8.0C65.2 4.8 65.2 "
+    "4.1 64.3 3.6C63.6 3.3 63.0 3.6 58.0 6.6C51.8 10.3 50.9 11.0 50.9 12.0C50.9 12.9 58.2 24.5 58.9 "
+    "24.7C60.0 25.0 60.6 24.4 61.0 22.4C61.7 19.3 61.7 19.3 66.2 22.6C77.5 31.1 83.3 46.8 80.2 "
+    "60.4C80.0 61.0 81.2 60.0 84.5 56.8L89.0 52.3L89.0 50.4Z"
+)
 
 
-def page(title, eyebrow, heading, meta, summary, body_html, description):
-    """One complete, self-contained HTML document."""
-    # Relative, not root-absolute. These four files are a flat directory, so `support` resolves
-    # correctly whether the site is served from the root of a domain or from a subdirectory. A
-    # root-absolute path bakes one host's layout into the page and breaks the moment the pages are
-    # copied somewhere else, which is exactly what happened when they moved off GitHub Pages.
-    nav = (
-        '<nav class="pages" aria-label="Legal documents">'
-        '<a href="./">Home</a>'
-        '<a href="support">Support</a>'
-        '<a href="privacy">Privacy</a>'
-        '<a href="terms">Terms</a>'
-        "</nav>"
-    )
-    summary_html = (
-        '<div class="summary"><p>%s</p></div>' % html.escape(summary) if summary else ""
-    )
-    meta_html = '<p class="meta">%s</p>' % html.escape(meta) if meta else ""
+def page(title, path, heading, lede_html, body_html, description):
+    """One complete HTML document, in the same frame as web/src/index.html."""
+    # Relative, not root-absolute. The site is a flat directory, so `support` resolves correctly
+    # whether it is served from the root of a domain or from a subdirectory.
     return """<!DOCTYPE html>
-<!--
-  %s for %s, published by %s.
-
-  Generated by docs/tools/render_legal_pages.py from the documents that ship inside the app, so
-  the published wording and the on-device wording cannot drift apart. Do not edit by hand.
-
-  No external stylesheet, web font, image, script, cookie, analytics, or tracker of any kind.
--->
+<!-- Generated by docs/tools/render_legal_pages.py. Do not edit by hand. -->
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="index, follow">
-    <meta name="description" content="%s">
-    <title>%s</title>
-    <style>%s</style>
+    <title>{title}</title>
+    <meta name="description" content="{description}">
+    <link rel="canonical" href="{url}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{app}">
+    <meta property="og:title" content="{title}">
+    <meta property="og:description" content="{description}">
+    <meta property="og:url" content="{url}">
+    <meta property="og:image" content="{root}/assets/share-2.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Know what you\u2019re owed. The CoreCredit dashboard showing $1,048.25 at risk.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#f4f3ee">
+    <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="assets/icon-180.png">
+    <link rel="preload" href="assets/manrope-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="site.css">
   </head>
-  <body>
+  <body class="text">
     <a class="skip" href="#content">Skip to content</a>
-    <div class="wrap">
-      <header>
-        <p class="eyebrow">%s</p>
-        <h1>%s</h1>
-        %s
-        %s
-        %s
-      </header>
-      <main id="content">
-%s
-      </main>
-      <footer>
-        <p>%s is published by %s.</p>
-        <p>Questions: <a href="mailto:%s">%s</a></p>
-        <p>%s. Version 1 is offered on the App Store in the United States only.</p>
-      </footer>
-    </div>
+    <header class="top">
+      <a class="logo" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="{mark}"/></svg>{app}</a>
+      <nav aria-label="Main">
+        <a href="support">Support</a>
+        <a href="{store}">Get the app</a>
+      </nav>
+    </header>
+    <main id="content">
+      <h1>{heading}</h1>
+      <p class="lede">{lede}</p>
+{body}
+    </main>
+    <footer class="foot">
+      <div>
+        <p>An <a href="https://idlery.com/">Idlery</a> product.</p>
+        <nav aria-label="Footer">
+          <a href="support">Support</a>
+          <a href="privacy">Privacy</a>
+          <a href="terms">Terms</a>
+        </nav>
+        <p>{copyright}</p>
+      </div>
+    </footer>
   </body>
 </html>
-""" % (
-        html.escape(title), APP_NAME, COMPANY,
-        html.escape(description),
-        html.escape(title),
-        STYLE,
-        html.escape(eyebrow),
-        html.escape(heading),
-        meta_html,
-        summary_html,
-        nav,
-        body_html,
-        APP_NAME, COMPANY,
-        EMAIL, EMAIL,
-        COPYRIGHT,
-    )
+""".format(
+        title=html.escape(title), description=html.escape(description), url=SITE_ROOT + "/" + path,
+        root=SITE_ROOT, app=APP_NAME, mark=MARK, store=APP_STORE_URL, heading=html.escape(heading),
+        lede=lede_html, body=body_html, copyright=COPYRIGHT)
 
 
 def linkify(text):
@@ -202,18 +143,25 @@ def render_document(identifier, filename, description):
     path = os.path.join(LEGAL_JSON, identifier + ".json")
     doc = json.load(io.open(path, encoding="utf-8"))
 
-    parts = []
+    effective = datetime.date.fromisoformat(doc["effectiveDate"])
+    parts = ['      <p class="version">Version %s. Effective %s&nbsp;%d, %d.</p>'
+             % (doc["version"], effective.strftime("%B"), effective.day, effective.year),
+             '      <div class="rows doc">']
     for section in doc["sections"]:
-        parts.append("        <h2>%s</h2>" % html.escape(section["heading"]))
+        parts.append("        <section>")
+        parts.append("          <h2>%s</h2>" % html.escape(section["heading"]))
+        parts.append("          <div>")
         for paragraph in section["paragraphs"]:
-            parts.append("        <p>%s</p>" % linkify(paragraph))
+            parts.append("            <p>%s</p>" % linkify(paragraph))
+        parts.append("          </div>")
+        parts.append("        </section>")
+    parts.append("      </div>")
 
     document = page(
-        title="%s - %s" % (doc["title"], APP_NAME),
-        eyebrow=APP_NAME,
+        title="%s | %s" % (doc["title"], APP_NAME),
+        path=filename[:-len(".html")],
         heading=doc["title"],
-        meta="Version %s. Effective %s." % (doc["version"], doc["effectiveDate"]),
-        summary=doc["summary"],
+        lede_html=html.escape(doc["summary"]),
         body_html="\n".join(parts),
         description=description,
     )
@@ -221,79 +169,55 @@ def render_document(identifier, filename, description):
     return filename, len(doc["sections"])
 
 
+SUPPORT_LEDE = (
+    'Email <a href="mailto:%s">%s</a>. Tell us your device, the app version (Settings, then About) '
+    "and what happened. Please leave out customer details." % (EMAIL, EMAIL)
+)
+
 SUPPORT_SECTIONS = [
-    ("Getting help", [
-        "Email <a href=\"mailto:%s\">%s</a>. That address reaches the people who make %s, and it "
-        "is the only support channel - there is no phone line and no support portal to sign into."
-        % (EMAIL, EMAIL, APP_NAME),
-        "It helps to include the app version (Settings &rarr; About), the device and iOS version, "
-        "and what you expected to happen. Please do not email screenshots containing a customer's "
-        "personal details.",
-    ]),
-    ("Things you can do without waiting for a reply", [
-        "<strong>A scan will not read.</strong> Every field can be typed by hand. On the Scan core "
-        "screen there is always a manual-entry field, in every state, including when the camera is "
-        "unavailable or access was declined.",
-        "<strong>A core went back but the money has not arrived.</strong> That is deliberate. A "
-        "core stays counted in Money at risk until a real vendor credit is recorded against it. "
-        "Returning it does not settle it.",
-        "<strong>A credit came back short.</strong> Record the credit you actually received. The "
-        "app moves the core to Disputed, shows the shortfall, and can export a dispute packet.",
-        "<strong>You have reached the free limit.</strong> The free tier allows five unresolved "
-        "cores at once. Credited and written-off cores do not count, so settling one frees a slot. "
-        "Nothing you have already logged is ever hidden or locked.",
-        "<strong>You want your data out.</strong> Settings &rarr; Data &amp; export writes a "
-        "spreadsheet (CSV) and a portable JSON backup through the standard share sheet.",
-        "<strong>You need to move to a new device or undo a mistake.</strong> Settings &rarr; Data "
-        "&amp; export &rarr; Restore from backup reads a backup file this app wrote. A restore "
-        "replaces everything currently on the device - it is not a merge - and it does not bring "
-        "back evidence photos, which are not stored in the backup file.",
-    ]),
-    ("What CoreCredit is", [
-        "%s is a local-first ledger for parts-core charges: what a vendor is holding, when it has "
-        "to go back, and whether the credit ever actually arrived." % APP_NAME,
-        "It is not accounting, tax, financial, or legal advice, not a repair-order or inventory "
-        "system, and not a guarantee that any vendor will accept a return or issue a credit.",
-    ]),
-    ("Your data", [
-        "Everything you enter stays on your device. There is no account, no sign-in, no %s server, "
-        "and no analytics, advertising, or tracking of any kind. Nothing is sold or shared." % APP_NAME,
-        "The full details are in the <a href=\"%s\">Privacy Policy</a>." % PRIVACY_URL,
-    ]),
-    ("Subscriptions", [
-        "%s Pro is an auto-renewable subscription sold through Apple. Payment is charged to your "
-        "Apple Account, it renews automatically unless you turn renewal off at least 24 hours "
-        "before the period ends, and you can cancel or manage it at any time in Settings on your "
-        "device under your Apple Account." % APP_NAME,
-        "Restore Purchases is in Settings &rarr; Subscription and on the upgrade screen. Refunds "
-        "are handled by Apple, not by %s." % COMPANY,
-        "Prices are shown in the app exactly as Apple reports them for your storefront.",
-    ]),
-    ("Reporting a problem or a privacy request", [
-        "Email <a href=\"mailto:%s\">%s</a>. Because %s holds none of your data, a deletion "
-        "request is something you carry out yourself: Settings &rarr; Data &amp; export &rarr; "
-        "Erase, or delete the app, which removes its container and everything in it."
-        % (EMAIL, EMAIL, COMPANY),
-    ]),
+    ("A scan won\u2019t read",
+     "Type it in. There is always a box for it on the Scan core screen, even with the camera off."),
+    ("I returned a core and it still shows as money at risk",
+     "That\u2019s on purpose. It closes when you record the vendor\u2019s credit."),
+    ("The credit was short",
+     "Record what you received. The core moves to Disputed, shows the difference, and can make a PDF "
+     "for the vendor."),
+    ("I hit the free limit",
+     "You can have five open cores at once. Credited and written off cores don\u2019t count. Nothing "
+     "you\u2019ve logged gets locked."),
+    ("I want a copy of my records",
+     "Go to Settings, then Data &amp; export. Save a spreadsheet (CSV) or a backup (JSON)."),
+    ("I\u2019m moving to a new device",
+     "Save a backup, then choose Restore from backup on the new one. It replaces everything there. "
+     "Photos are not in the backup."),
+    ("Billing",
+     "Apple handles payment and refunds. Cancel in Settings under your Apple Account at least 24 hours "
+     "before it renews. Deleting the app does not cancel. To get Pro back, go to Settings, then "
+     "Subscription, then Restore purchases."),
+    ("Delete my data",
+     "Go to Settings, then Data &amp; export, then Erase everything. Or delete the app. We never had a "
+     "copy."),
+    ("What it can\u2019t do",
+     "CoreCredit is a record keeping tool. It is not accounting, tax, financial, or legal advice, and it "
+     "can\u2019t make a vendor accept a return or issue a credit."),
 ]
 
-def render_static(filename, title, heading, summary, sections, description):
-    parts = []
-    for heading_text, paragraphs in sections:
-        parts.append("        <h2>%s</h2>" % html.escape(heading_text))
-        for paragraph in paragraphs:
-            parts.append("        <p>%s</p>" % paragraph)
+
+def render_support(filename):
+    parts = ['      <div class="rows">']
+    for heading, answer in SUPPORT_SECTIONS:
+        parts.append("        <section><h2>%s</h2><p>%s</p></section>" % (heading, answer))
+    parts.append("      </div>")
     document = page(
-        title=title,
-        eyebrow=APP_NAME,
-        heading=heading,
-        meta="",
-        summary=summary,
+        title="Support | %s" % APP_NAME,
+        path=filename[:-len(".html")],
+        heading="Support",
+        lede_html=SUPPORT_LEDE,
         body_html="\n".join(parts),
-        description=description,
+        description="How to get help with CoreCredit, and what to try first.",
     )
     io.open(os.path.join(OUTPUT, filename), "w", encoding="utf-8", newline="\n").write(document)
-    return filename, len(sections)
+    return filename, len(SUPPORT_SECTIONS)
 
 
 def main():
@@ -305,15 +229,7 @@ def main():
                         "How CoreCredit handles your information: it stays on your device."),
         render_document("terms-of-use", "terms.html",
                         "The terms covering use of the CoreCredit iOS app."),
-        render_static(
-            "support.html",
-            "Support - %s" % APP_NAME,
-            "Support",
-            "Email %s. There is no account to recover and no server to be down - %s runs entirely "
-            "on your device." % (EMAIL, APP_NAME),
-            SUPPORT_SECTIONS,
-            "How to get help with CoreCredit, and what to try first.",
-        ),
+        render_support("support.html"),
     ]
 
     print("rendered into docs/legal-public/:")
